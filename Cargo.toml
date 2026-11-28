@@ -1,19 +1,29 @@
-[package]
-name = "rasun"
+[workspace]
+members = ["crates/rasun-core", "crates/rasun-cli", "crates/rasun-ffi"]
+default-members = ["crates/rasun-cli"]
+resolver = "3"
+
+[workspace.package]
 version = "0.1.0"
 edition = "2024"
-description = "Address Sharing Using Nostr responder written in Rust"
 rust-version = "1.85"
 
-# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
-
-[dependencies]
-bdk = "0.30.2"
+[workspace.dependencies]
+rasun-core = { path = "crates/rasun-core" }
+bdk = { version = "0.30.2", default-features = false, features = ["std"] }
 clap = { version = "4.6.0", features = ["derive", "env"] }
+fs2 = "0.4.3"
 nostr-sdk = { version = "0.44.1", features = ["nip04", "nip59"] }
-reqwest = { version = "0.13.2", default-features = false, features = ["json", "rustls", "socks"] }
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls", "socks"] }
+rustls = { version = "0.23.46", default-features = false, features = ["aws_lc_rs", "std"] }
+rustls-platform-verifier = "0.7.1"
+jni = "0.22.4"
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = "1.0.149"
-tokio = { version = "1.50.0", features = ["macros", "rt-multi-thread", "sync", "time"] }
+tokio = { version = "1.54.1", features = ["macros", "rt", "sync", "time", "net"] }
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter", "fmt"] }
+http = "1.5.0"
+tungstenite = { version = "0.30.0", default-features = false, features = ["handshake"] }
+# Explicit crate roots keep Cargo's host metadata tooling out of native builds.
+uniffi = { version = "=0.33.0", default-features = false, features = ["macro-scaffolding"] }

@@ -1,0 +1,22 @@
+[package]
+name = "rasun-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Command-line interface for the shared RASUN engine"
+default-run = "rasun"
+
+[[bin]]
+name = "rasun"
+path = "src/main.rs"
+
+[dependencies]
+rasun-core.workspace = true
+clap.workspace = true
+nostr-sdk.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "signal"] }
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

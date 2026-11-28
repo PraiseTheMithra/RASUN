@@ -1,0 +1,28 @@
+[package]
+name = "rasun-ffi"
+version.workspace = true
+edition.workspace = true
+# UniFFI 0.33's binding generator uses Askama 0.16, which requires Rust 1.88.
+rust-version = "1.88"
+description = "Native language bindings for the shared RASUN engine"
+
+[lib]
+crate-type = ["cdylib", "rlib", "staticlib"]
+
+[features]
+bindgen = ["uniffi/cli"]
+
+[[bin]]
+name = "rasun-bindgen"
+path = "src/bin/rasun-bindgen.rs"
+required-features = ["bindgen"]
+
+[dependencies]
+rasun-core.workspace = true
+nostr-sdk.workspace = true
+tokio.workspace = true
+uniffi.workspace = true
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni.workspace = true
+rustls-platform-verifier.workspace = true

@@ -1,0 +1,4 @@
+# UniFFI 0.33 --config accepts a global configuration. Per-crate binding options
+# remain in uniffi.toml, discovered through this explicit crate-root mapping.
+[crate-roots]
+rasun_ffi = "."

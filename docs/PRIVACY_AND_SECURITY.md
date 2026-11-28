@@ -1,193 +1,82 @@
-# Privacy And Security Assessment
+# Privacy and security
 
-This document describes the main privacy and security properties of RASUN as currently implemented.
+Use the [specification](SPEC.md) for exact requirements and the
+[README](../README.md) for operation and recovery.
 
-## Threat Model
+## Deployment Contract
 
-RASUN is a networked address responder. That means its privacy surface is broader than "can someone read the message body?"
+Run one allocator per dedicated receiving branch. State binds the Nostr identity,
+xpub, path and network; mismatches block startup. Directory locks protect one
+path, so prevent concurrent writers across hosts and directories.
 
-Relevant observers include:
+Keep the branch's identity, wallet configuration and complete history. Initialize
+only unused branches. On-chain activity cannot reconstruct unpaid assignments.
+Public demo credentials are restricted to Signet.
 
-- Nostr relays carrying request and recovery traffic
-- blockchain indexers or block explorers used for address-usage checks
-- local users or processes on the same machine
-- a request sender trying to learn more than the returned address
+## Address Safety And Durability
 
-The project is mainly trying to reduce:
+Fresh indexer checks authorize issuance and reuse; observations of use persist.
+Reservations and exact replies commit before publication. Invalid authenticated
+history, conflicts and persistence errors stop issuance. Retries preserve committed replies.
+Restoring a snapshot missing allocations can permit address reuse.
 
-- reuse of already-exposed deposit addresses
-- accidental identity linkage caused by naive network behavior
-- duplicated replies across relays
-- loss of recovery state after restart
+Snapshots use private temporary files, file sync, atomic rename and Unix directory
+sync. Directory mode is `0700` and state-file mode is `0600`. Final-path symlinks
+are rejected; corrupt and unsupported files are preserved.
 
-It does not try to solve:
+Allocation state contains plaintext requester mappings, replies and usage history.
+Incoming envelopes remain encrypted; snapshots exclude plaintext request passwords.
+Protect state backups and store the Nostr secret separately.
 
-- global passive traffic analysis
-- xpub privacy if the xpub itself is compromised
-- the broader privacy model of the operator's Bitcoin wallet outside the configured derivation branch
+Android encrypts settings with AES-GCM and a non-exportable Keystore key.
+Accessing saved settings requires that key; runtime secrets remain in memory.
+Allocation records remain plaintext. App data is excluded from automatic backup.
 
-## Issues Assessed
+## Relay Acceptance And Recovery
 
-### 1. Direct Public Explorer Correlation
+Publication requires at least one recovery acknowledgement before sending the
+address and at least one response acknowledgement before completion. Ambiguity
+retains the reply for retry. Delivery and future retention remain unguaranteed.
 
-Previous behavior:
+Missing-history restoration requires matching records and completed replay from
+every configured recovery relay. Bound local state can resume during outages.
+EOSE cannot prove retention, and stale snapshots are undetected. Relay restoration
+recovers published assignments; unpublished replies, processed IDs and lookup
+observations require local backups.
 
-- address checks were effectively tied to a fixed public explorer flow
-- those requests were not routed through the configured proxy path
+## Message Privacy And Authentication
 
-Why this matters:
+Recovery defaults to NIP-17; responses mirror the inbound protocol. Both NIP-17
+and NIP-04 requests are accepted. Recovery encryption is configurable, and failures
+preserve the selected protocol.
 
-- a public explorer can learn which addresses are being checked
-- timing between inbound Nostr requests and outbound explorer lookups can leak activity patterns
+Envelopes, seals, recipients and logical IDs are validated. Recovery reads
+authenticate as the derived recipient on a separate connection; publications use
+the main identity.
 
-Mitigations now implemented:
+Relays observe timing and message sizes despite padding and jitter. NIP-04 also
+exposes sender relationships. Signatures authenticate senders; passwords filter
+requests and PoW raises request cost.
 
-- address checks are routed through a configurable address-indexer abstraction
-- the HTTP client can use the configured SOCKS5h proxy
-- operators can point RASUN at a self-hosted Esplora-compatible backend
-- address-check results are cached to reduce repeated lookups
+## Indexer Privacy, Errors, And Timing
 
-Operational recommendation:
+Public indexers observe addresses and timing. Chain identity and freshness require
+external verification; false unused results can permit unsafe reuse.
+`--proxy-port` uses SOCKS5h for indexer HTTP and SOCKS for Nostr.
 
-- prefer a self-hosted indexer
-- if you use a public endpoint, use `--proxy-port`
+Application errors and routine logs redact secrets, requester mappings, URLs and
+response bodies. Review dependency debug and trace logs before export.
 
-### 2. Request/Response Timing Correlation
+## Remaining Release Risks
 
-Current concern:
-
-- even with encrypted DMs, very fast request-triggered responses are easy to correlate
-
-Mitigations now implemented:
-
-- RASUN applies a randomized response-delay window before request-triggered work
-- the default window is currently 1.5 to 4.5 seconds
-- operators can tune or disable it with `--response-delay-min-ms` and `--response-delay-max-ms`
-
-Limits:
-
-- this helps against simple timing correlation
-- it does not defeat a powerful observer that sees every hop
-
-### 3. Legacy NIP-04 Compatibility Risk
-
-Current concern:
-
-- NIP-04 exists for compatibility, but it is not the preferred privacy path
-- NIP-04 does not get the NIP-44 padding behavior that the NIP-17 path benefits from
-
-Mitigations now implemented:
-
-- NIP-17 is the default for newly originated traffic
-- NIP-04 is preserved only for inbound compatibility and send fallback
-
-Operational recommendation:
-
-- keep clients on NIP-17 wherever possible
-
-### 3a. Fake Chat Padding Assessment
-
-Idea assessed:
-
-- append human-looking chat text or random suffixes to ASUN messages so their plaintext size looks less distinctive
-
-Why this was not implemented:
-
-- NIP-17 already uses NIP-44 encryption, and NIP-44 includes built-in padding, so the default path already reduces exact length leakage
-- the ASUN request and response strings are machine-parsed, so arbitrary suffix text would break interoperability unless every participant implemented the same framing rules
-- using fake "normal chat" text would leak confusing junk into generic Nostr DM clients and could make the traffic more suspicious rather than less
-- there is no standard Nostr convention for disguising application payloads by appending fake conversation text to the plaintext
-
-Decision:
-
-- do not append fake chat text or random suffixes
-- prefer NIP-17 over NIP-04 whenever possible
-- rely on NIP-44 padding, response jitter, proxying, and relay hygiene for the safer privacy baseline
-
-### 4. Duplicate Delivery Across Relays
-
-Current concern:
-
-- the same event can arrive more than once from different relays or after restart
-
-Mitigations now implemented:
-
-- processed inbound event IDs are persisted
-- the responder will not reply repeatedly to the same event while the dedupe window is active
-
-Why this matters:
-
-- repeated replies leak more metadata
-- duplicate responses also create noisy operational behavior
-
-### 5. Sensitive Local State
-
-Current concern:
-
-- the local cache contains recovery state and activity metadata
-
-Mitigations now implemented:
-
-- persistent state is stored in a dedicated cache file
-- on Unix, the cache directory is restricted to `0700`
-- on Unix, the state file is restricted to `0600`
-
-Operational recommendation:
-
-- treat the cache directory as sensitive
-- include it in local system-hardening and backup decisions
-
-### 6. Secret Echoing On Startup
-
-Previous behavior:
-
-- supplied Nostr secrets were echoed to stdout at startup
-
-Why this matters:
-
-- terminal logs and shells are often less protected than the secret material itself
-
-Mitigation now implemented:
-
-- generated secrets are printed once so the operator can capture them
-- externally supplied secrets are no longer echoed back
-
-Operational recommendation:
-
-- provide `--nostr-key` explicitly in production
-- if you let RASUN generate a key, store it immediately and rotate intentionally rather than accidentally
-
-## Remaining Risks
-
-These are still important to understand:
-
-- relays can still observe connection metadata and event timing
-- the recovery log remains sensitive because it links requesters to handed-out addresses
-- any compromised xpub reveals the monitored branch structure
-- using the same wallet outside RASUN can erode the privacy model
-- public indexers remain a trust and metadata leak point even when proxied
-
-## Recommended Deployment Posture
-
-For the strongest practical setup in this project's current shape:
-
-1. Use NIP-17 as the default outbound protocol.
-2. Use a small set of relays for response traffic.
-3. Use a separate, carefully chosen relay set for recovery traffic.
-4. Route traffic through Tor or another SOCKS proxy with `--proxy-port`.
-5. Use a self-hosted Esplora-compatible indexer with `--address-indexer-base-url`.
-6. Leave reply jitter enabled unless you have a strong operational reason not to.
-7. Enable `--min-request-pow` if the responder is exposed to unsolicited traffic.
-8. Keep the wallet branch dedicated to RASUN instead of mixing it with unrelated workflows.
-
-## Summary
-
-RASUN is now materially better than the older codebase in a few concrete ways:
-
-- less direct indexer leakage
-- less trivial timing correlation
-- better local-state protection
-- better replay resistance
-- fewer unnecessary secret disclosures
-
-The remaining privacy boundary is mostly operational rather than purely code-level: relay choice, proxying, wallet hygiene, and whether you rely on public infrastructure still matter a lot.
+- Nostr and binding-generator dependencies retain advisories. Migrations and
+  advisory and license checks remain open.
+- Unpaid allocations and durable histories are unbounded; sender quotas,
+  compaction and health metrics are unimplemented.
+- Replay depends on relay retention, result limits and clock skew. Independent
+  clients, authenticated relays, DNS, TLS, proxies, lost acknowledgements and
+  sustained load require live testing.
+- Crash durability, power loss, ancestor ownership, filesystem races, network
+  storage and non-Linux behavior require qualification.
+- Declared Rust toolchains and physical devices require validation. See
+  [release checks](DEVELOPMENT.md#release-verification).

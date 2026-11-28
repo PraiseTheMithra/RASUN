@@ -8,3 +8,13 @@ target/
 
 # MSVC Windows builds of rustc generate these, which store debugging information
 *.pdb
+
+# Local Android toolchain configuration and generated bindings/native artifacts.
+platforms/android/**/.gradle/
+platforms/android/**/.kotlin/
+platforms/android/local.properties
+platforms/android/**/build/
+platforms/android/generated/
+
+# Local working history, review reports and planning notes.
+/local-notes/

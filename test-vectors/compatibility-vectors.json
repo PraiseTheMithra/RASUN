@@ -1,0 +1,87 @@
+{
+  "profile": "rasun-asun-1",
+  "network": "signet",
+  "xpub": "tpubDC6zXTLA5Y96rECsqNbU3JPYVCbn8kSUoh3vqHX1sKRfKP5SgMHN6Cy5txJhDEFsuKUnTQ745sye3PTdSWrSMhoJFwzfq5zGWwSZK5912aK",
+  "path": "m/0",
+  "demo_service_secret": "ce7a8c7348a127b1e31493d0ea54e981c0a130cff5772ed2f54cf3c59a35a3a9",
+  "service_pubkey": "c722d9e20f1617b470491b6e8f34be8121c9e5a1189c82ef0fd347c9ca3f0205",
+  "wallet_id": "67eda127da2eace3fe378d2663d4a1e22d8b06ced4a2f73775de11d24af133ba",
+  "recovery_pubkey": "d1daeeef794605e2fa46ec6bac3a3a460b7abc002e6cafc0158d8def1ce86f19",
+  "addresses": [
+    {
+      "index": 0,
+      "address": "tb1qpdn3fpv9g27qxvkutt6sl0wev9x5cgc2vhvk70"
+    },
+    {
+      "index": 1,
+      "address": "tb1q6tpzxlznsfuq6q3uc74g4t3skdcl0dtuhe63f2"
+    },
+    {
+      "index": 7,
+      "address": "tb1qeez5g6tuk5k3urd8scr0lpc38jsjwpgqgg804m"
+    },
+    {
+      "index": 2147483647,
+      "address": "tb1qjc3xcgnj5zt983aqhgw3dhudw897ka0kphvpx5"
+    }
+  ],
+  "password": "secret",
+  "address_request": "AddrReqsecret",
+  "address_reply": "AddrRes:\ntb1qpdn3fpv9g27qxvkutt6sl0wev9x5cgc2vhvk70",
+  "state_example": {
+    "format_version": 3,
+    "wallet_id": "67eda127da2eace3fe378d2663d4a1e22d8b06ced4a2f73775de11d24af133ba",
+    "address_usage": {},
+    "processed_event_ids": {},
+    "recovery_messages": [
+      {
+        "wallet_id": "67eda127da2eace3fe378d2663d4a1e22d8b06ced4a2f73775de11d24af133ba",
+        "msg_type": "AddrRes",
+        "receiver_pubkey": "79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798",
+        "content_given": "tb1qpdn3fpv9g27qxvkutt6sl0wev9x5cgc2vhvk70",
+        "index": 0,
+        "timestamp": 1700000000
+      }
+    ],
+    "replies": {
+      "0808080808080808080808080808080808080808080808080808080808080808": {
+        "requester": "79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798",
+        "request_id": "0808080808080808080808080808080808080808080808080808080808080808",
+        "protocol": "Nip17",
+        "content": "AddrRes:\ntb1qpdn3fpv9g27qxvkutt6sl0wev9x5cgc2vhvk70",
+        "address_index": 0,
+        "delivered": false
+      }
+    },
+    "legacy_recovery": false,
+    "inbox": {},
+    "replay_checkpoints": {}
+  },
+  "state_v2_example": {
+    "format_version": 2,
+    "wallet_id": "67eda127da2eace3fe378d2663d4a1e22d8b06ced4a2f73775de11d24af133ba",
+    "address_usage": {},
+    "processed_event_ids": {},
+    "recovery_messages": [
+      {
+        "wallet_id": "67eda127da2eace3fe378d2663d4a1e22d8b06ced4a2f73775de11d24af133ba",
+        "msg_type": "AddrRes",
+        "receiver_pubkey": "79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798",
+        "content_given": "tb1qpdn3fpv9g27qxvkutt6sl0wev9x5cgc2vhvk70",
+        "index": 0,
+        "timestamp": 1700000000
+      }
+    ],
+    "replies": {
+      "0808080808080808080808080808080808080808080808080808080808080808": {
+        "requester": "79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798",
+        "request_id": "0808080808080808080808080808080808080808080808080808080808080808",
+        "protocol": "Nip17",
+        "content": "AddrRes:\ntb1qpdn3fpv9g27qxvkutt6sl0wev9x5cgc2vhvk70",
+        "address_index": 0,
+        "delivered": false
+      }
+    },
+    "legacy_recovery": false
+  }
+}

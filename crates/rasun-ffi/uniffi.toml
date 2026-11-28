@@ -1,0 +1,10 @@
+[bindings.kotlin]
+package_name = "org.rasun.core"
+cdylib_name = "rasun_ffi"
+# API 26 lacks java.lang.ref.Cleaner (API 33) and reachabilityFence (API 28).
+# UniFFI uses JNA cleanup and a volatile reachability fence in this mode.
+android = true
+java_8_compatible = true
+
+[bindings.swift]
+module_name = "RasunCore"
